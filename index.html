@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Calendario de Adviento para Dani ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-forest-deep: #0b1c15;
+      --bg-forest: #122a21;
+      --bg-forest-light: #1a3a2e;
+      --wine-dark: #5c121e;
+      --wine: #7d1b2b;
+      --wine-light: #9e2639;
+      --gold: #e5c377;
+      --gold-soft: #f3dfb0;
+      --gold-deep: #c39a48;
+      --cream: #fbf5eb;
+      --cream-warm: #f2e6d3;
+      --text-dark: #2b1819;
+      --text-muted-dark: #6b5350;
+      --text-light: #fbf5eb;
+      --text-light-soft: rgba(251, 245, 235, 0.78);
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --shadow-soft: 0 12px 32px rgba(5, 14, 10, 0.38);
+      --shadow-card: 0 8px 20px rgba(4, 12, 8, 0.35);
+      --transition-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-forest-deep);
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: var(--text-light);
+      background:
+        radial-gradient(circle at 18% 8%, rgba(125, 27, 43, 0.32) 0%, transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(229, 195, 119, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 50% 95%, rgba(26, 58, 46, 0.55) 0%, transparent 60%),
+        linear-gradient(180deg, var(--bg-forest-deep) 0%, var(--bg-forest) 52%, #0d2119 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+      line-height: 1.55;
+    }
+
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    #celebrationCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 120;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 18px 16px 56px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .date-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--gold-soft);
+      background: rgba(251, 245, 235, 0.06);
+      border: 1px solid rgba(229, 195, 119, 0.22);
+      padding: 6px 13px;
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .preview-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-light-soft);
+      background: rgba(251, 245, 235, 0.06);
+      border: 1px solid rgba(229, 195, 119, 0.24);
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.25s var(--transition-smooth);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .preview-btn:hover {
+      color: var(--gold-soft);
+      border-color: rgba(229, 195, 119, 0.52);
+      background: rgba(229, 195, 119, 0.12);
+    }
+
+    .preview-btn.active {
+      background: linear-gradient(135deg, rgba(229, 195, 119, 0.24), rgba(125, 27, 43, 0.35));
+      color: var(--gold-soft);
+      border-color: var(--gold);
+      box-shadow: 0 0 18px rgba(229, 195, 119, 0.22);
+    }
+
+    .preview-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(251, 245, 235, 0.4);
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .preview-btn.active .preview-dot {
+      background: var(--gold);
+      box-shadow: 0 0 8px var(--gold);
+    }
+
+    .hero-card {
+      position: relative;
+      background:
+        radial-gradient(circle at top right, rgba(229, 195, 119, 0.14), transparent 55%),
+        linear-gradient(155deg, rgba(125, 27, 43, 0.56) 0%, rgba(22, 46, 36, 0.86) 68%, rgba(15, 33, 25, 0.92) 100%);
+      border: 1px solid rgba(229, 195, 119, 0.32);
+      border-radius: var(--radius-lg);
+      padding: 32px 24px 26px;
+      text-align: center;
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+      margin-bottom: 24px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1px solid rgba(229, 195, 119, 0.15);
+      border-radius: calc(var(--radius-lg) - 6px);
+      pointer-events: none;
+    }
+
+    .hero-ornament {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: var(--gold);
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .hero-ornament::before,
+    .hero-ornament::after {
+      content: "";
+      width: 28px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold));
+    }
+
+    .hero-ornament::after {
+      background: linear-gradient(90deg, var(--gold), transparent);
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(1.6rem, 4.8vw, 2.55rem);
+      font-weight: 700;
+      color: var(--cream);
+      line-height: 1.22;
+      margin-bottom: 14px;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .hero-title .accent-name {
+      color: var(--gold);
+      font-style: italic;
+    }
+
+    .hero-message {
+      max-width: 680px;
+      margin: 0 auto 22px;
+      font-size: clamp(0.95rem, 2.6vw, 1.08rem);
+      color: var(--cream-warm);
+      font-weight: 400;
+      line-height: 1.65;
+    }
+
+    .progress-wrap {
+      max-width: 520px;
+      margin: 0 auto;
+      background: rgba(11, 28, 21, 0.55);
+      border: 1px solid rgba(229, 195, 119, 0.2);
+      border-radius: 16px;
+      padding: 12px 16px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--gold-soft);
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .progress-stats {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .stat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: rgba(251, 245, 235, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--wine-light), var(--gold), var(--gold-soft));
+      border-radius: 999px;
+      transition: width 0.55s var(--transition-smooth);
+    }
+
+    .legend-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 20px;
+      font-size: 0.78rem;
+      color: var(--text-light-soft);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .swatch-ready {
+      background: linear-gradient(135deg, var(--wine-light), var(--wine-dark));
+      border: 1px solid var(--gold);
+    }
+
+    .swatch-opened {
+      background: var(--cream);
+      border: 1px solid var(--gold-deep);
+    }
+
+    .swatch-locked {
+      background: rgba(251, 245, 235, 0.1);
+      border: 1px solid rgba(229, 195, 119, 0.25);
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      perspective: 1000px;
+    }
+
+    @media (max-width: 379px) {
+      .calendar-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 640px) {
+      .calendar-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 15px;
+      }
+    }
+
+    @media (min-width: 920px) {
+      .calendar-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 16px;
+      }
+    }
+
+    .day-card {
+      position: relative;
+      appearance: none;
+      border: none;
+      font-family: inherit;
+      text-align: center;
+      min-height: 112px;
+      border-radius: var(--radius-md);
+      padding: 14px 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      overflow: hidden;
+      transition: transform 0.28s var(--transition-smooth), box-shadow 0.28s var(--transition-smooth), border-color 0.28s ease;
+      box-shadow: var(--shadow-card);
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .day-card:active {
+      transform: scale(0.96);
+    }
+
+    @media (hover: hover) {
+      .day-card:hover {
+        transform: translateY(-4px);
+      }
+    }
+
+    .day-card.state-ready {
+      background: linear-gradient(150deg, var(--wine-light) 0%, var(--wine) 52%, var(--wine-dark) 100%);
+      border: 1.5px solid rgba(229, 195, 119, 0.58);
+      color: var(--cream);
+    }
+
+    .day-card.state-ready::before,
+    .day-card.state-ready::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+      background: rgba(229, 195, 119, 0.16);
+    }
+
+    .day-card.state-ready::before {
+      width: 10px;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .day-card.state-ready::after {
+      height: 10px;
+      left: 0;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .day-card.state-ready:hover {
+      box-shadow: 0 12px 28px rgba(125, 27, 43, 0.48), 0 0 0 1px rgba(229, 195, 119, 0.7);
+    }
+
+    .day-card.is-today.state-ready {
+      box-shadow: 0 0 0 2px var(--gold), 0 10px 28px rgba(229, 195, 119, 0.34);
+      animation: todayPulse 2.8s ease-in-out infinite;
+    }
+
+    @keyframes todayPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 1.5px var(--gold), 0 10px 24px rgba(229, 195, 119, 0.26);
+      }
+      50% {
+        box-shadow: 0 0 0 3px var(--gold-soft), 0 12px 32px rgba(229, 195, 119, 0.46);
+      }
+    }
+
+    .day-card.state-opened {
+      background: linear-gradient(160deg, var(--cream) 0%, var(--cream-warm) 100%);
+      border: 1.5px solid rgba(212, 175, 55, 0.55);
+      color: var(--text-dark);
+    }
+
+    .day-card.state-opened .day-number {
+      color: var(--wine);
+    }
+
+    .day-card.state-opened .day-sub {
+      color: var(--text-muted-dark);
+    }
+
+    .day-card.state-locked {
+      background: linear-gradient(155deg, rgba(25, 52, 41, 0.72) 0%, rgba(14, 32, 25, 0.85) 100%);
+      border: 1px solid rgba(229, 195, 119, 0.18);
+      color: rgba(251, 245, 235, 0.62);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .day-card.state-locked .day-number {
+      color: rgba(229, 195, 119, 0.55);
+    }
+
+    .day-card.special-day {
+      grid-column: span 2;
+      min-height: 124px;
+      padding: 16px 14px;
+    }
+
+    .day-card.special-24.state-ready {
+      background: linear-gradient(135deg, #6e1525 0%, #8f1d32 45%, #4a1220 100%);
+      border: 2px solid var(--gold);
+    }
+
+    .day-card.special-25.state-ready {
+      background: linear-gradient(135deg, #174634 0%, #7d1b2b 58%, #54121d 100%);
+      border: 2px solid var(--gold);
+    }
+
+    .day-card.special-31.state-ready {
+      background: linear-gradient(135deg, #1e2e2a 0%, #6d1b2d 50%, #a97b2f 100%);
+      border: 2px solid var(--gold-soft);
+    }
+
+    .day-card.special-day.state-locked {
+      border: 1.5px solid rgba(229, 195, 119, 0.4);
+      background: linear-gradient(145deg, rgba(125, 27, 43, 0.25) 0%, rgba(18, 42, 33, 0.88) 100%);
+    }
+
+    .day-card.special-day.state-opened {
+      background: linear-gradient(135deg, #fffaf1 0%, #f5e5c4 100%);
+      border: 2px solid var(--gold-deep);
+    }
+
+    .day-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .day-number {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.95rem;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+
+    .special-day .day-number {
+      font-size: 2.25rem;
+    }
+
+    .day-sub {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      opacity: 0.92;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .special-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(229, 195, 119, 0.2);
+      color: var(--gold-soft);
+      border: 1px solid rgba(229, 195, 119, 0.42);
+      margin-bottom: 2px;
+    }
+
+    .state-opened .special-tag {
+      background: rgba(125, 27, 43, 0.12);
+      color: var(--wine);
+      border-color: rgba(125, 27, 43, 0.26);
+    }
+
+    .today-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 3;
+      background: var(--gold);
+      color: var(--wine-dark);
+      font-size: 0.64rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 999px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    .corner-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 3;
+      font-size: 0.85rem;
+      line-height: 1;
+    }
+
+    .loved-pill {
+      position: absolute;
+      bottom: 7px;
+      right: 8px;
+      z-index: 3;
+      font-size: 0.82rem;
+      filter: drop-shadow(0 1px 3px rgba(125, 27, 43, 0.3));
+      animation: popIn 0.35s var(--transition-smooth);
+    }
+
+    .day-card.unwrapping {
+      animation: unwrapGift 0.48s var(--transition-smooth) forwards;
+    }
+
+    @keyframes unwrapGift {
+      0% { transform: scale(1) rotateY(0deg); }
+      38% {
+        transform: scale(1.09) rotateY(22deg) rotateZ(-2deg);
+        box-shadow: 0 0 28px rgba(229, 195, 119, 0.72);
+      }
+      72% { transform: scale(1.04) rotateY(-12deg) rotateZ(1.5deg); }
+      100% { transform: scale(1) rotateY(0deg); }
+    }
+
+    .day-card.shake-locked {
+      animation: shakeGentle 0.42s ease-in-out;
+    }
+
+    @keyframes shakeGentle {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px) rotate(-1.5deg); }
+      40% { transform: translateX(6px) rotate(1.5deg); }
+      60% { transform: translateX(-4px) rotate(-1deg); }
+      80% { transform: translateX(4px) rotate(1deg); }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.4); opacity: 0; }
+      70% { transform: scale(1.2); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translate(-50%, 130%);
+      z-index: 110;
+      width: min(92vw, 420px);
+      background: linear-gradient(135deg, rgba(92, 18, 30, 0.96), rgba(20, 44, 34, 0.96));
+      color: var(--cream);
+      border: 1px solid rgba(229, 195, 119, 0.55);
+      border-radius: 16px;
+      padding: 14px 18px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.36s var(--transition-smooth), opacity 0.3s ease;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .toast.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .toast-icon {
+      font-size: 1.35rem;
+      flex-shrink: 0;
+    }
+
+    .toast-sub {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--gold-soft);
+      margin-top: 2px;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(6, 16, 12, 0.76);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-card {
+      position: relative;
+      width: 100%;
+      max-width: 470px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background:
+        radial-gradient(circle at top center, rgba(229, 195, 119, 0.22), transparent 46%),
+        linear-gradient(180deg, var(--cream) 0%, var(--cream-warm) 100%);
+      color: var(--text-dark);
+      border-radius: 26px;
+      border: 2px solid var(--gold);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      padding: 28px 24px 24px;
+      transform: translateY(24px) scale(0.93);
+      transition: transform 0.38s var(--transition-smooth);
+    }
+
+    .modal-overlay.open .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(125, 27, 43, 0.18);
+      background: rgba(125, 27, 43, 0.07);
+      color: var(--wine);
+      font-size: 1.25rem;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .modal-close:hover {
+      background: rgba(125, 27, 43, 0.16);
+      transform: rotate(90deg);
+    }
+
+    .modal-header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .modal-day-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--wine);
+      margin-bottom: 8px;
+    }
+
+    .modal-type-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(125, 27, 43, 0.1);
+      color: var(--wine-dark);
+      border: 1px solid rgba(125, 27, 43, 0.2);
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--wine-dark);
+      line-height: 1.25;
+    }
+
+    .modal-divider {
+      width: 58px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold-deep), transparent);
+      margin: 14px auto 18px;
+    }
+
+    .modal-body-text {
+      font-size: 0.98rem;
+      line-height: 1.72;
+      color: #362223;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .voucher-box {
+      position: relative;
+      background: linear-gradient(135deg, #7d1b2b 0%, #5a121e 100%);
+      color: var(--cream);
+      border: 1.5px dashed var(--gold);
+      border-radius: 16px;
+      padding: 18px 16px;
+      text-align: center;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 20px rgba(92, 18, 30, 0.22);
+    }
+
+    .voucher-label {
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .voucher-main {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .voucher-fine {
+      font-size: 0.76rem;
+      color: var(--gold-soft);
+      opacity: 0.92;
+    }
+
+    .song-box {
+      background: linear-gradient(135deg, #132e23 0%, #1d4234 100%);
+      color: var(--cream);
+      border: 1px solid rgba(229, 195, 119, 0.45);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+      text-align: left;
+    }
+
+    .song-disc {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, var(--gold) 0 18%, #1d1516 20% 45%, #3a2325 46% 100%);
+      border: 2px solid var(--gold);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: spinSlow 9s linear infinite;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .song-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .song-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--gold-soft);
+      line-height: 1.25;
+    }
+
+    .song-artist {
+      font-size: 0.8rem;
+      color: rgba(251, 245, 235, 0.8);
+      margin-bottom: 7px;
+    }
+
+    .song-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--bg-forest-deep);
+      background: var(--gold);
+      text-decoration: none;
+      padding: 5px 11px;
+      border-radius: 999px;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .song-link:hover {
+      background: var(--gold-soft);
+      transform: translateY(-1px);
+    }
+
+    .modal-footnote {
+      font-size: 0.84rem;
+      font-style: italic;
+      color: var(--text-muted-dark);
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .love-btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--wine-light) 0%, var(--wine) 100%);
+      color: var(--cream);
+      box-shadow: 0 8px 22px rgba(125, 27, 43, 0.34);
+      transition: transform 0.2s var(--transition-smooth), box-shadow 0.2s ease, background 0.25s ease;
+    }
+
+    .love-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(125, 27, 43, 0.44);
+    }
+
+    .love-btn:active {
+      transform: scale(0.97);
+    }
+
+    .love-btn.loved {
+      background: linear-gradient(135deg, #b82940 0%, #871c2d 60%, #b78a38 100%);
+      box-shadow: 0 8px 24px rgba(184, 41, 64, 0.45);
+    }
+
+    .secondary-btn {
+      width: 100%;
+      border: 1px solid rgba(125, 27, 43, 0.2);
+      background: transparent;
+      color: var(--text-muted-dark);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .secondary-btn:hover {
+      background: rgba(125, 27, 43, 0.06);
+      color: var(--wine-dark);
+    }
+
+    .app-footer {
+      margin-top: 34px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: rgba(251, 245, 235, 0.56);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .reset-link {
+      background: none;
+      border: none;
+      color: rgba(229, 195, 119, 0.62);
+      font-family: inherit;
+      font-size: 0.75rem;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
+    .reset-link:hover {
+      color: var(--gold-soft);
+    }
+
+    .confirm-card {
+      max-width: 360px;
+      text-align: center;
+    }
+
+    .confirm-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .day-card.is-today.state-ready,
+      .song-disc {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+  <canvas id="celebrationCanvas" aria-hidden="true"></canvas>
+
+  <main class="app-shell">
+    <div class="top-bar">
+      <div class="date-pill" id="dateStatusPill">
+        <span>❄️</span>
+        <span id="dateStatusText">Diciembre</span>
+      </div>
+
+      <button type="button" class="preview-btn" id="previewToggleBtn" aria-pressed="false">
+        <span class="preview-dot" aria-hidden="true"></span>
+        <span id="previewBtnLabel">Modo vista previa</span>
+      </button>
+    </div>
+
+    <header class="hero-card">
+      <div class="hero-ornament">Diciembre · 31 días</div>
+      <h1 class="hero-title">Para <span class="accent-name">Dani</span> ✨</h1>
+      <p class="hero-message">
+        Para Dani ✨ — Porque eres una persona muy especial, preparé este pequeño detalle pensando en ti. Abre una casilla cada día de diciembre para cerrar el año juntos.
+      </p>
+
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <div class="progress-stats">
+            <span class="stat-chip">🎁 <span id="openedCount">0</span> / 31 abiertos</span>
+            <span class="stat-chip">❤️ <span id="lovedCount">0</span> me encantó</span>
+          </div>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="31" aria-valuenow="0" id="progressBar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="legend-row" aria-label="Leyenda del calendario">
+      <span class="legend-item"><span class="legend-swatch swatch-ready"></span> Listo para abrir</span>
+      <span class="legend-item"><span class="legend-swatch swatch-opened"></span> Ya abierto</span>
+      <span class="legend-item"><span class="legend-swatch swatch-locked"></span> Próximamente</span>
+    </div>
+
+    <section class="calendar-grid" id="calendarGrid" aria-label="Calendario de Adviento de 31 días para Dani"></section>
+
+    <footer class="app-footer">
+      <p>Hecho con cariño para cerrar el año contigo ✨</p>
+      <button type="button" class="reset-link" id="openResetBtn">Reiniciar progreso guardado</button>
+    </footer>
+  </main>
+
+  <div class="toast" id="toastBox" role="status" aria-live="polite">
+    <span class="toast-icon" id="toastIcon">✨</span>
+    <div>
+      <span id="toastMain">¡Tranquila, curiosa! Aún falta para este día ✨</span>
+      <span class="toast-sub" id="toastSub"></span>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="dayModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="closeModalBtn" aria-label="Cerrar">&times;</button>
+
+      <div class="modal-header">
+        <div class="modal-day-label" id="modalDayLabel">Día 1 de Diciembre</div>
+        <div class="modal-type-pill" id="modalTypePill">💌 Mensaje</div>
+        <h2 class="modal-title" id="modalTitle">Título</h2>
+      </div>
+
+      <div class="modal-divider"></div>
+
+      <p class="modal-body-text" id="modalMessage"></p>
+
+      <div id="modalExtraSlot"></div>
+
+      <p class="modal-footnote" id="modalFootnote"></p>
+
+      <div class="modal-actions">
+        <button type="button" class="love-btn" id="loveBtn">
+          <span id="loveBtnIcon">❤️</span>
+          <span id="loveBtnText">Me encantó ❤️</span>
+        </button>
+        <button type="button" class="secondary-btn" id="backToGridBtn">Volver al calendario</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+    <div class="modal-card confirm-card">
+      <button type="button" class="modal-close" id="closeResetBtn" aria-label="Cerrar">&times;</button>
+      <div class="modal-day-label">Confirmación</div>
+      <h2 class="modal-title" id="resetTitle" style="font-size: 1.35rem; margin-bottom: 10px;">¿Reiniciar el calendario?</h2>
+      <p class="modal-body-text" style="margin-bottom: 6px; font-size: 0.92rem;">
+        Se volverán a cerrar las casillas abiertas y se reiniciarán los "Me encantó ❤️" guardados en este navegador.
+      </p>
+      <div class="confirm-actions">
+        <button type="button" class="secondary-btn" id="cancelResetBtn">Cancelar</button>
+        <button type="button" class="love-btn" id="confirmResetBtn" style="padding: 10px 14px; font-size: 0.88rem;">Sí, reiniciar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const CALENDAR_DAYS = [
+        { day: 1, type: 'mensaje', badge: '💌 Mensaje', shortLabel: 'Inicio ✨', title: 'Bienvenido diciembre, Dani', message: 'Quise empezar el último mes del año recordándote que tu presencia hace que hasta los días comunes se sientan mucho más bonitos. De aquí al 31 tienes una pequeña sorpresa esperándote cada día.', footnote: 'Prometo que vale la pena abrir una por día… sin hacer trampa 😉' },
+        { day: 2, type: 'cumplido', badge: '✨ Cumplido', shortLabel: 'Tu sonrisa', title: 'Algo que siempre noto de ti', message: 'Tienes una forma de sonreír que cambia el ambiente al instante. No sé si te das cuenta, pero cuando estás contenta contagias una calma y una buena energía imposibles de ignorar.', footnote: 'Nota mental: buscar siempre motivos para sacarte esa sonrisa.' },
+        { day: 3, type: 'vale', badge: '🎟️ Vale especial', shortLabel: 'Café juntos', title: 'Una pausa deliciosa contigo', message: 'Porque las mejores conversaciones siempre saben mejor con algo calientito en la mano y sin mirar el reloj.', voucher: { title: 'Vale por un café juntos ☕', detail: 'Incluye tu bebida favorita, algo dulce para compartir y toda mi atención.' }, footnote: 'Solo dime el día y yo me encargo del resto.' },
+        { day: 4, type: 'cancion', badge: '🎵 Canción para ti', shortLabel: 'Canción', title: 'Banda sonora para hoy', message: 'Escuché esta canción pensando en ti y me sacó una sonrisa inmediata. Tiene esa vibra cálida y bonita que me recuerda a los momentos que compartimos.', song: { title: 'Hasta la Raíz', artist: 'Natalia Lafourcade', url: 'https://www.youtube.com/results?search_query=Natalia+Lafourcade+Hasta+la+Raiz' }, footnote: 'Ponte audífonos, sube el volumen y piensa un poquito en mí 🎧' },
+        { day: 5, type: 'mensaje', badge: '💌 Mensaje', shortLabel: 'Confesión', title: 'Pequeña confesión de jueves o cualquier día', message: 'Me encanta lo fácil que es hablar contigo. Podemos pasar de reírnos por una tontería a hablar en serio de la vida en cinco minutos, y en ambos casos siento que el tiempo vuela demasiado rápido.', footnote: 'Contigo nunca sobran los silencios ni faltan los temas.' },
+        { day: 6, type: 'cumplido', badge: '✨ Cumplido', shortLabel: 'Tu esencia', title: 'Lo que más admiro de ti', message: 'Admiro la fuerza tranquila con la que enfrentas tus días. Eres dedicada, auténtica y tienes un corazón enorme, incluso cuando estás cansada y aun así buscas dar lo mejor de ti.', footnote: 'Nunca dudes de lo increíble que eres, Dani.' },
+        { day: 7, type: 'vale', badge: '🎟️ Vale especial', shortLabel: 'Tu elección', title: 'Hoy mandas tú', message: 'Sin debates largos sobre a dónde ir: esta vez el plan lo diseñas tú de principio a fin y yo voy encantado a donde digas.', voucher: { title: 'Vale por una salida donde tú eliges ✨', detail: 'Restaurante, paseo, cine o aventura improvisada. Cero quejas, 100% actitud.' }, footnote: 'Canjeable en cualquier momento de diciembre (o cuando tú quieras).' },
+        { day: 8, type: 'cancion', badge: '🎵 Canción para ti', shortLabel: 'Canción', title: 'Para bajar el ritmo hoy', message: 'Si el día estuvo pesado o corriendo de un lado a otro, regálate tres minutos con esta canción. Es suave, luminosa y perfecta para respirar hondo.', song: { title: 'Todo se Transforma', artist: 'Jorge Drexler', url: 'https://www.youtube.com/results?search_query=Jorge+Drexler+Todo+se+Transforma' }, footnote: 'Y si quieres, luego la escuchamos juntos.' },
+        { day: 9, type: 'mensaje', badge: '💌 Mensaje', shortLabel: 'Recordatorio', title: 'Un recordatorio sincero', message: 'En medio del ajetreo de fin de año, no te olvides de consentirte. Toma agua, descansa cuando tu cuerpo te lo pida y celebra todo lo que ya lograste este año.', footnote: 'Yo ya estoy muy orgulloso de ti.' },
+        { day: 10, type: 'cumplido', badge: '✨ Cumplido', shortLabel: 'Detalles', title: 'Esos detalles tuyos', message: 'Me fascinan los pequeños gestos que haces sin darte cuenta: cómo te brillan los ojos cuando cuentas algo que te emociona y la forma tan genuina en la que escuchas a los demás.', footnote: 'Sí, me fijo en más cosas de las que crees 👀✨' },
+        { day: 11, type: 'vale', badge: '🎟️ Vale especial', shortLabel: 'Antojo dulce', title: 'Emergencia de postre', message: 'Para ese momento de la semana en el que el cuerpo pide algo rico y una buena excusa para vernos.', voucher: { title: 'Vale por tu postre o helado favorito 🍨', detail: 'Incluye entrega personal o salida rápida por antojo, con derecho a pedir doble.' }, footnote: 'Advertencia: puede incluir robo amistoso de una cucharadita.' },
+        { day: 12, type: 'mensaje', badge: '💌 Mensaje', shortLabel: 'Coqueto 😉', title: 'Pregunta seria', message: '¿Siempre eres así de encantadora o en diciembre subes el nivel a propósito? Porque honestamente cada vez que hablamos me dejas pensando en cuándo será la próxima vez que te vea.', footnote: 'No hace falta responder por escrito, acepto una sonrisa en persona.' },
+        { day: 13, type: 'cancion', badge: '🎵 Canción para ti', shortLabel: 'Canción', title: 'Para cantar en el camino', message: 'Una canción alegre, pegajosa y con esa chispa bonita de cuando alguien llega a hacerte los días más felices.', song: { title: 'Cómo Te Atreves', artist: 'Morat', url: 'https://www.youtube.com/results?search_query=Morat+Como+Te+Atreves' }, footnote: 'Si la cantas a todo pulmón, prometo hacerte la segunda voz.' },
+        { day: 14, type: 'cumplido', badge: '✨ Cumplido', shortLabel: 'Tu estilo', title: 'Ese toque único que tienes', message: 'Tienes un estilo propio que te hace destacar sin esforzarte. No es solo cómo te ves —que siempre te ves increíble—, es la seguridad y la dulzura con la que llevas todo.', footnote: 'Confirmado: tienes un encanto difícil de explicar y fácil de notar.' },
+        { day: 15, type: 'vale', badge: '🎟️ Vale especial', shortLabel: 'Noche de peli', title: 'Plan acogedor', message: 'A veces el mejor plan del mundo no necesita grandes producciones: solo buena compañía, algo rico para picar y una película que elegimos juntos.', voucher: { title: 'Vale por una noche de películas y snacks 🍿', detail: 'Tú eliges el género (comedia, romance o navideña clásica) y yo llevo las provisiones.' }, footnote: 'Prometo no quedarme dormido antes del final.' },
+        { day: 16, type: 'mensaje', badge: '💌 Mensaje', shortLabel: 'Mitad de mes', title: 'Ya vamos por la mitad de diciembre', message: 'Qué rápido pasa el mes, ¿verdad? Pero me gusta saber que cada casilla que abres es una pequeña excusa para estar presente en tu día, aunque sea un ratito desde la pantalla.', footnote: 'Y todavía quedan los mejores días por delante ✨' },
+        { day: 17, type: 'cancion', badge: '🎵 Canción para ti', shortLabel: 'Canción', title: 'Un abrazo en forma de melodía', message: 'Esta canción se siente como una tarde de luces cálidas y brisa tranquila. Quise dejarla aquí para acompañarte hoy.', song: { title: 'Yellow', artist: 'Coldplay', url: 'https://www.youtube.com/results?search_query=Coldplay+Yellow' }, footnote: '“Look at the stars, look how they shine for you…” 🌟' },
+        { day: 18, type: 'cumplido', badge: '✨ Cumplido', shortLabel: 'Tu risa', title: 'Mi sonido favorito', message: 'Si hubiera un premio a la risa más contagiosa, te lo llevarías sin competencia. Hacerte reír se ha convertido oficialmente en uno de mis pasatiempos favoritos.', footnote: 'Prepárate porque pienso seguir intentando sacarte carcajadas.' },
+        { day: 19, type: 'vale', badge: '🎟️ Vale especial', shortLabel: 'Atardecer', title: 'Un momento sin prisas', message: 'Para desconectarnos del celular, caminar tranquilos y ver caer la tarde mientras nos ponemos al día de todo.', voucher: { title: 'Vale por una caminata al atardecer 🌅', detail: 'Incluye buena charla, fotos bonitas si quieres y una parada improvisada por algo rico.' }, footnote: 'El cielo ayuda, pero la mejor vista ya viene incluida contigo.' },
+        { day: 20, type: 'mensaje', badge: '💌 Mensaje', shortLabel: 'Gratitud', title: 'Gracias por estar', message: 'De todas las cosas buenas que me dejó este año, coincidir contigo y compartir tiempo juntos está entre mis favoritas. Gracias por ser tan tú, tan cálida y tan especial.', footnote: 'Hay personas que llegan y hacen todo más bonito; tú eres una de ellas.' },
+        { day: 21, type: 'cancion', badge: '🎵 Canción para ti', shortLabel: 'Canción', title: 'Para bailar despacito', message: 'Una canción romántica y luminosa para esos ratitos en los que provoca cerrar los ojos y sonreír sin razón.', song: { title: 'Perfect', artist: 'Ed Sheeran', url: 'https://www.youtube.com/results?search_query=Ed+Sheeran+Perfect' }, footnote: 'Queda pendiente un baile lento cuando suene esta canción 💃🕺' },
+        { day: 22, type: 'vale', badge: '🎟️ Vale especial', shortLabel: 'Cena especial', title: 'Una cena para celebrar', message: 'Ya casi es Navidad y mereces una noche linda, relajada y con comida deliciosa para celebrar todo lo bueno de este año.', voucher: { title: 'Vale por una cena especial juntos 🍷', detail: 'Tú eliges el antojo: pasta, parrilla, sushi o ese lugar que tienes ganas de probar.' }, footnote: 'Brindis obligatorio por todo lo que viene.' },
+        { day: 23, type: 'mensaje', badge: '💌 Mensaje', shortLabel: 'Víspera ✨', title: 'A un paso de Nochebuena', message: 'Mañana ya es 24 y el ambiente se llena de luces, música y abrazos. Hoy solo quería desearte un día tranquilo, sin estrés de última hora, y mandarte un abrazo enorme a la distancia (con promesa de cobrarlo en persona).', footnote: 'Mañana te espera una casilla especial ✨' },
+        { day: 24, type: 'especial', special: '24', specialTag: 'Nochebuena ✨', badge: '🌟 Especial de Nochebuena', shortLabel: 'Nochebuena', title: 'Feliz Nochebuena, Dani', message: 'Que esta noche esté llena de paz, risas con quienes quieres, comida rica y momentos que se queden guardados en el corazón. Aunque las luces y los adornos sean hermosos, saber que puedo compartir esta etapa contigo es el mejor regalo de esta Navidad.', voucher: { title: 'Vale por un abrazo largo de Nochebuena 🤗✨', detail: 'Sin apuros, de esos que recargan el alma y se sienten como en casa.' }, footnote: 'Cuando den las doce, piensa que alguien aquí te está deseando todo lo bonito del mundo.' },
+        { day: 25, type: 'especial', special: '25', specialTag: 'Navidad 🎄', badge: '🎄 Especial de Navidad', shortLabel: '¡Navidad!', title: '¡Feliz Navidad, Dani! 🎁', message: 'Espero que hayas amanecido con el corazón contento y una sonrisa enorme. Hoy celebramos la alegría de compartir, y yo celebro tenerte en mi vida. Te deseo salud, calma, sueños cumplidos y muchos momentos lindos juntos.', song: { title: 'All I Want for Christmas Is You', artist: 'Mariah Carey', url: 'https://www.youtube.com/results?search_query=Mariah+Carey+All+I+Want+for+Christmas+Is+You' }, footnote: 'Un clásico navideño con un mensaje bastante directo 😉❤️' },
+        { day: 26, type: 'cumplido', badge: '✨ Cumplido', shortLabel: 'Calma', title: 'Lo bien que se siente estar contigo', message: 'Después del movimiento de Navidad siempre provoca un día suave. Y justo así se siente estar contigo: como un lugar seguro donde uno puede ser tal cual es y pasarlo increíble sin fingir nada.', footnote: 'Esa tranquilidad que transmites vale oro.' },
+        { day: 27, type: 'vale', badge: '🎟️ Vale especial', shortLabel: 'Sorpresa', title: 'Modo sorpresa activado', message: 'Ya te dejé elegir planes antes, pero esta vez quiero sorprenderte yo con un detalle o una salida pensada exclusivamente en cosas que sé que te gustan.', voucher: { title: 'Vale por una cita sorpresa planeada por mí 🎁', detail: 'Solo necesitas decirme qué día tienes libre y dejarte sorprender.' }, footnote: 'Pista: habrá buena comida, risas y un detalle extra.' },
+        { day: 28, type: 'mensaje', badge: '💌 Mensaje', shortLabel: 'Sin bromas', title: 'Día de los Inocentes (pero esto va en serio)', message: 'Hoy es día de bromas, pero contigo no hace falta inventar nada: me encantas de verdad, disfruto muchísimo cada plan a tu lado y me emociona seguir descubriendo nuevas historias contigo.', footnote: 'Cero bromas, 100% honestidad ✨' },
+        { day: 29, type: 'cancion', badge: '🎵 Canción para ti', shortLabel: 'Canción', title: 'Vibras bonitas para cerrar el año', message: 'Una canción dulce y con ritmo para despedir los últimos días del año con el ánimo arriba y el corazón ligero.', song: { title: 'Vida de Rico', artist: 'Camilo', url: 'https://www.youtube.com/results?search_query=Camilo+Vida+de+Rico' }, footnote: 'Porque lo mejor de la vida siempre es con quién la compartes.' },
+        { day: 30, type: 'cumplido', badge: '✨ Cumplido', shortLabel: 'Lo mejor', title: 'Mi resumen favorito del año', message: 'Si me pidieran elegir lo mejor de este año en una sola frase, seguro hablaría de los momentos que compartimos, de tus ocurrencias, de tu dulzura y de lo afortunado que me siento de conocerte.', footnote: 'Mañana abrimos la última casilla… y empezamos un capítulo nuevo 🥂' },
+        { day: 31, type: 'especial', special: '31', specialTag: 'Fin de Año 🥂', badge: '🥂 Especial de Fin de Año', shortLabel: 'Fin de Año', title: 'Por un Año Nuevo increíble contigo, Dani ✨', message: 'Llegamos al día 31. Gracias por abrir cada casilla, por cada sonrisa que me regalas y por hacer que cerrar este año se sienta tan especial. Que el año que empieza nos traiga más cafés sin prisa, más aventuras improvisadas, metas cumplidas y mil razones para seguir eligiéndonos y celebrando juntos.', voucher: { title: 'Vale por un Año Nuevo lleno de planes juntos 🥂✨', detail: 'Sin fecha de caducidad · Válido para los 365 días que vienen.' }, footnote: '¡Feliz Año Nuevo, Dani! Lo mejor apenas comienza ❤️' }
+      ];
+
+      const STORAGE_KEY = 'adviento_dani_v1';
+
+      function loadState() {
+        const defaults = { opened: [], loved: [], previewMode: false };
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaults;
+          const parsed = JSON.parse(raw);
+          return {
+            opened: Array.isArray(parsed.opened) ? parsed.opened.filter(n => n >= 1 && n <= 31) : [],
+            loved: Array.isArray(parsed.loved) ? parsed.loved.filter(n => n >= 1 && n <= 31) : [],
+            previewMode: Boolean(parsed.previewMode)
+          };
+        } catch (err) {
+          return defaults;
+        }
+      }
+
+      function saveState() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {}
+      }
+
+      let state = loadState();
+      let activeModalDay = null;
+      let toastTimer = null;
+      let lockedTapCount = 0;
+
+      const now = new Date();
+      const currentMonth = now.getMonth();
+      const currentDayOfMonth = now.getDate();
+
+      function getNaturalUnlockedDay() {
+        if (currentMonth === 11) return Math.min(31, currentDayOfMonth);
+        if (currentMonth === 0) return 31;
+        return 0;
+      }
+
+      const naturalMaxDay = getNaturalUnlockedDay();
+
+      function isDayUnlocked(dayNum) {
+        if (state.previewMode) return true;
+        return dayNum <= naturalMaxDay;
+      }
+
+      const calendarGrid = document.getElementById('calendarGrid');
+      const dateStatusText = document.getElementById('dateStatusText');
+      const previewToggleBtn = document.getElementById('previewToggleBtn');
+      const previewBtnLabel = document.getElementById('previewBtnLabel');
+      const openedCountEl = document.getElementById('openedCount');
+      const lovedCountEl = document.getElementById('lovedCount');
+      const progressPercentEl = document.getElementById('progressPercent');
+      const progressFillEl = document.getElementById('progressFill');
+      const progressBarEl = document.getElementById('progressBar');
+
+      const toastBox = document.getElementById('toastBox');
+      const toastIcon = document.getElementById('toastIcon');
+      const toastMain = document.getElementById('toastMain');
+      const toastSub = document.getElementById('toastSub');
+
+      const dayModal = document.getElementById('dayModal');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+      const backToGridBtn = document.getElementById('backToGridBtn');
+      const modalDayLabel = document.getElementById('modalDayLabel');
+      const modalTypePill = document.getElementById('modalTypePill');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalMessage = document.getElementById('modalMessage');
+      const modalExtraSlot = document.getElementById('modalExtraSlot');
+      const modalFootnote = document.getElementById('modalFootnote');
+      const loveBtn = document.getElementById('loveBtn');
+      const loveBtnIcon = document.getElementById('loveBtnIcon');
+      const loveBtnText = document.getElementById('loveBtnText');
+
+      const resetModal = document.getElementById('resetModal');
+      const openResetBtn = document.getElementById('openResetBtn');
+      const closeResetBtn = document.getElementById('closeResetBtn');
+      const cancelResetBtn = document.getElementById('cancelResetBtn');
+      const confirmResetBtn = document.getElementById('confirmResetBtn');
+
+      function updateHeaderAndStats() {
+        const monthNames = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+        dateStatusText.textContent = currentMonth === 11
+          ? `Hoy es ${currentDayOfMonth} de diciembre`
+          : `Hoy es ${currentDayOfMonth} de ${monthNames[currentMonth]}`;
+
+        previewToggleBtn.classList.toggle('active', state.previewMode);
+        previewToggleBtn.setAttribute('aria-pressed', String(state.previewMode));
+        previewBtnLabel.textContent = state.previewMode ? 'Vista previa activa' : 'Modo vista previa';
+
+        const openedLen = state.opened.length;
+        const lovedLen = state.loved.length;
+        const pct = Math.round((openedLen / 31) * 100);
+
+        openedCountEl.textContent = String(openedLen);
+        lovedCountEl.textContent = String(lovedLen);
+        progressPercentEl.textContent = `${pct}%`;
+        progressFillEl.style.width = `${pct}%`;
+        progressBarEl.setAttribute('aria-valuenow', String(openedLen));
+      }
+
+      function getTypeMiniIcon(type) {
+        if (type === 'vale') return '🎟️';
+        if (type === 'cancion') return '🎵';
+        if (type === 'cumplido') return '✨';
+        if (type === 'especial') return '🌟';
+        return '💌';
+      }
+
+      function renderCalendar() {
+        calendarGrid.innerHTML = '';
+
+        CALENDAR_DAYS.forEach(item => {
+          const unlocked = isDayUnlocked(item.day);
+          const opened = state.opened.includes(item.day);
+          const loved = state.loved.includes(item.day);
+          const isToday = currentMonth === 11 && item.day === currentDayOfMonth;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.day = String(item.day);
+
+          const classes = ['day-card'];
+          if (opened) classes.push('state-opened');
+          else if (unlocked) classes.push('state-ready');
+          else classes.push('state-locked');
+
+          if (item.special) classes.push('special-day', `special-${item.special}`);
+          if (isToday) classes.push('is-today');
+          btn.className = classes.join(' ');
+
+          const statusDesc = opened ? 'Abierto' : (unlocked ? 'Disponible para abrir' : 'Bloqueado hasta su día');
+          btn.setAttribute('aria-label', `Día ${item.day} de diciembre, ${statusDesc}`);
+
+          let innerHTML = '';
+          if (isToday && !opened) innerHTML += `<span class="today-badge">¡Hoy!</span>`;
+
+          if (opened) innerHTML += `<span class="corner-badge" aria-hidden="true">${getTypeMiniIcon(item.type)}</span>`;
+          else if (unlocked) innerHTML += `<span class="corner-badge" aria-hidden="true">🎁</span>`;
+          else innerHTML += `<span class="corner-badge" aria-hidden="true" style="opacity:0.65;">🔒</span>`;
+
+          innerHTML += `<div class="day-content">`;
+          if (item.specialTag) innerHTML += `<span class="special-tag">${item.specialTag}</span>`;
+          innerHTML += `<span class="day-number">${item.day}</span>`;
+
+          if (opened) innerHTML += `<span class="day-sub">${item.shortLabel}</span>`;
+          else if (unlocked) innerHTML += `<span class="day-sub">Toca para abrir</span>`;
+          else innerHTML += `<span class="day-sub">${item.day} dic</span>`;
+          innerHTML += `</div>`;
+
+          if (loved) innerHTML += `<span class="loved-pill" aria-label="Marcado con Me encantó">❤️</span>`;
+
+          btn.innerHTML = innerHTML;
+          btn.addEventListener('click', () => handleDayClick(item, btn));
+          calendarGrid.appendChild(btn);
+        });
+      }
+
+      function handleDayClick(item, cardEl) {
+        if (!isDayUnlocked(item.day)) {
+          cardEl.classList.remove('shake-locked');
+          void cardEl.offsetWidth;
+          cardEl.classList.add('shake-locked');
+
+          lockedTapCount += 1;
+          const daysLeft = currentMonth === 11 ? Math.max(1, item.day - currentDayOfMonth) : null;
+          const flirtyLines = [
+            '¡Tranquila, curiosa! Aún falta para este día ✨',
+            '¡Tranquila, curiosa! Aún falta para este día ✨',
+            '¡Oye, sin espiar antes de tiempo! Aún falta para este día ✨'
+          ];
+          const mainText = flirtyLines[(lockedTapCount - 1) % flirtyLines.length];
+          const subText = daysLeft
+            ? (daysLeft === 1 ? 'Solo falta 1 día más para abrir esta sorpresa.' : `Faltan ${daysLeft} días para desbloquear el ${item.day} de diciembre.`)
+            : 'Usa "Modo vista previa" arriba si quieres ver todas las sorpresas.';
+
+          showToast('🎁', mainText, subText);
+          return;
+        }
+
+        if (!state.opened.includes(item.day)) {
+          cardEl.classList.add('unwrapping');
+          state.opened.push(item.day);
+          saveState();
+          updateHeaderAndStats();
+
+          window.setTimeout(() => {
+            renderCalendar();
+            openDayModal(item);
+          }, 380);
+        } else {
+          openDayModal(item);
+        }
+      }
+
+      function openDayModal(item) {
+        activeModalDay = item.day;
+        modalDayLabel.textContent = `Día ${item.day} de Diciembre`;
+        modalTypePill.textContent = item.badge;
+        modalTitle.textContent = item.title;
+        modalMessage.textContent = item.message;
+        modalFootnote.textContent = item.footnote || '';
+        modalExtraSlot.innerHTML = '';
+
+        if (item.voucher) {
+          const vBox = document.createElement('div');
+          vBox.className = 'voucher-box';
+          vBox.innerHTML = `
+            <div class="voucher-label">✨ Vale personal para Dani ✨</div>
+            <div class="voucher-main">${escapeHtml(item.voucher.title)}</div>
+            <div class="voucher-fine">${escapeHtml(item.voucher.detail)}</div>
+          `;
+          modalExtraSlot.appendChild(vBox);
+        }
+
+        if (item.song) {
+          const sBox = document.createElement('div');
+          sBox.className = 'song-box';
+          sBox.innerHTML = `
+            <div class="song-disc" aria-hidden="true"></div>
+            <div class="song-info">
+              <div class="song-title">${escapeHtml(item.song.title)}</div>
+              <div class="song-artist">${escapeHtml(item.song.artist)}</div>
+              <a class="song-link" href="${escapeAttr(item.song.url)}" target="_blank" rel="noopener noreferrer">
+                ▶ Escuchar canción
+              </a>
+            </div>
+          `;
+          modalExtraSlot.appendChild(sBox);
+        }
+
+        syncLoveButton();
+        dayModal.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeDayModal() {
+        dayModal.classList.remove('open');
+        document.body.style.overflow = '';
+        activeModalDay = null;
+      }
+
+      function syncLoveButton() {
+        if (activeModalDay === null) return;
+        const isLoved = state.loved.includes(activeModalDay);
+        loveBtn.classList.toggle('loved', isLoved);
+        loveBtnIcon.textContent = isLoved ? '💖' : '❤️';
+        loveBtnText.textContent = isLoved ? '¡Me encantó! Guardado ❤️' : 'Me encantó ❤️';
+      }
+
+      function handleLoveClick() {
+        if (activeModalDay === null) return;
+        if (state.loved.indexOf(activeModalDay) === -1) {
+          state.loved.push(activeModalDay);
+          saveState();
+          updateHeaderAndStats();
+          renderCalendar();
+          syncLoveButton();
+        }
+        launchCelebration();
+      }
+
+      function showToast(icon, main, sub) {
+        toastIcon.textContent = icon;
+        toastMain.textContent = main;
+        toastSub.textContent = sub || '';
+        toastSub.style.display = sub ? 'block' : 'none';
+        toastBox.classList.add('show');
+
+        if (toastTimer) window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => {
+          toastBox.classList.remove('show');
+        }, 3600);
+      }
+
+      previewToggleBtn.addEventListener('click', () => {
+        state.previewMode = !state.previewMode;
+        saveState();
+        updateHeaderAndStats();
+        renderCalendar();
+
+        if (state.previewMode) {
+          showToast('✨', 'Modo vista previa activado', 'Ahora puedes abrir cualquiera de los 31 días.');
+        } else {
+          showToast('🎄', 'Modo calendario real activo', 'Solo se desbloquean los días hasta la fecha de hoy.');
+        }
+      });
+
+      openResetBtn.addEventListener('click', () => {
+        resetModal.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      });
+
+      function closeResetDialog() {
+        resetModal.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      closeResetBtn.addEventListener('click', closeResetDialog);
+      cancelResetBtn.addEventListener('click', closeResetDialog);
+      resetModal.addEventListener('click', (e) => {
+        if (e.target === resetModal) closeResetDialog();
+      });
+
+      confirmResetBtn.addEventListener('click', () => {
+        state = { opened: [], loved: [], previewMode: false };
+        saveState();
+        updateHeaderAndStats();
+        renderCalendar();
+        closeResetDialog();
+        showToast('🎁', 'Progreso reiniciado', 'Todas las casillas vuelven a estar listas para abrir.');
+      });
+
+      closeModalBtn.addEventListener('click', closeDayModal);
+      backToGridBtn.addEventListener('click', closeDayModal);
+      loveBtn.addEventListener('click', handleLoveClick);
+
+      dayModal.addEventListener('click', (e) => {
+        if (e.target === dayModal) closeDayModal();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (dayModal.classList.contains('open')) closeDayModal();
+          if (resetModal.classList.contains('open')) closeResetDialog();
+        }
+      });
+
+      function escapeHtml(str) {
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function escapeAttr(str) {
+        return escapeHtml(str).replace(/'/g, '&#39;');
+      }
+
+      const snowCanvas = document.getElementById('snowCanvas');
+      const snowCtx = snowCanvas.getContext('2d');
+      let snowflakes = [];
+      let snowRafId = null;
+
+      function resizeSnowCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        snowCanvas.width = Math.floor(window.innerWidth * dpr);
+        snowCanvas.height = Math.floor(window.innerHeight * dpr);
+        snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const count = Math.min(95, Math.max(42, Math.floor(window.innerWidth / 14)));
+        snowflakes = Array.from({ length: count }, () => ({
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight,
+          r: Math.random() * 2.4 + 0.9,
+          vy: Math.random() * 0.65 + 0.25,
+          vx: Math.random() * 0.4 - 0.2,
+          wobble: Math.random() * Math.PI * 2,
+          wobbleSpeed: Math.random() * 0.015 + 0.006,
+          alpha: Math.random() * 0.55 + 0.22
+        }));
+      }
+
+      function animateSnow() {
+        snowCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        for (let i = 0; i < snowflakes.length; i++) {
+          const f = snowflakes[i];
+          f.wobble += f.wobbleSpeed;
+          f.y += f.vy;
+          f.x += f.vx + Math.sin(f.wobble) * 0.28;
+          if (f.y > window.innerHeight + 6) { f.y = -6; f.x = Math.random() * window.innerWidth; }
+          if (f.x > window.innerWidth + 6) f.x = -6;
+          if (f.x < -6) f.x = window.innerWidth + 6;
+          snowCtx.beginPath();
+          snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          snowCtx.fillStyle = `rgba(251, 245, 235, ${f.alpha})`;
+          snowCtx.fill();
+        }
+        snowRafId = window.requestAnimationFrame(animateSnow);
+      }
+
+      const celCanvas = document.getElementById('celebrationCanvas');
+      const celCtx = celCanvas.getContext('2d');
+      let particles = [];
+      let celRafId = null;
+
+      function resizeCelebrationCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        celCanvas.width = Math.floor(window.innerWidth * dpr);
+        celCanvas.height = Math.floor(window.innerHeight * dpr);
+        celCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function drawHeart(ctx, x, y, size, rotation, color, alpha) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rotation);
+        ctx.globalAlpha = Math.max(0, alpha);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        const topCurve = size * 0.3;
+        ctx.moveTo(0, topCurve);
+        ctx.bezierCurveTo(0, 0, -size / 2, 0, -size / 2, topCurve);
+        ctx.bezierCurveTo(-size / 2, (size + topCurve) / 2, 0, (size + topCurve) / 1.35, 0, size);
+        ctx.bezierCurveTo(0, (size + topCurve) / 1.35, size / 2, (size + topCurve) / 2, size / 2, topCurve);
+        ctx.bezierCurveTo(size / 2, 0, 0, 0, 0, topCurve);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function launchCelebration() {
+        const colors = ['#e63956', '#c8233f', '#e5c377', '#f5e1a4', '#ff758f', '#fbf5eb'];
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const originX = w / 2;
+        const originY = h * 0.62;
+
+        for (let i = 0; i < 64; i++) {
+          const isRain = i >= 38;
+          const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.45;
+          const speed = Math.random() * 8.5 + 4.5;
+          particles.push({
+            x: isRain ? Math.random() * w : originX + (Math.random() - 0.5) * 90,
+            y: isRain ? -15 - Math.random() * 140 : originY,
+            vx: isRain ? (Math.random() - 0.5) * 1.6 : Math.cos(angle) * speed,
+            vy: isRain ? Math.random() * 2.5 + 1.8 : Math.sin(angle) * speed - 2.2,
+            gravity: isRain ? 0.045 : 0.16,
+            size: Math.random() * 10 + 9,
+            rotation: Math.random() * Math.PI * 2,
+            vr: (Math.random() - 0.5) * 0.12,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            shape: Math.random() < 0.62 ? 'heart' : 'confetti',
+            alpha: 1,
+            decay: isRain ? 0.0055 : 0.009
+          });
+        }
+
+        if (!celRafId) {
+          celRafId = window.requestAnimationFrame(animateCelebration);
+        }
+      }
+
+      function animateCelebration() {
+        celCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.vy += p.gravity;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rotation += p.vr;
+          p.alpha -= p.decay;
+          if (p.alpha <= 0 || p.y > window.innerHeight + 40) { particles.splice(i, 1); continue; }
+          if (p.shape === 'heart') {
+            drawHeart(celCtx, p.x, p.y, p.size, p.rotation, p.color, p.alpha);
+          } else {
+            celCtx.save();
+            celCtx.translate(p.x, p.y);
+            celCtx.rotate(p.rotation);
+            celCtx.globalAlpha = Math.max(0, p.alpha);
+            celCtx.fillStyle = p.color;
+            celCtx.fillRect(-p.size * 0.45, -p.size * 0.22, p.size * 0.9, p.size * 0.44);
+            celCtx.restore();
+          }
+        }
+        if (particles.length > 0) celRafId = window.requestAnimationFrame(animateCelebration);
+        else celRafId = null;
+      }
+
+      window.addEventListener('resize', () => {
+        resizeSnowCanvas();
+        resizeCelebrationCanvas();
+      });
+
+      resizeSnowCanvas();
+      resizeCelebrationCanvas();
+
+      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduceMotion) {
+        if (snowRafId) window.cancelAnimationFrame(snowRafId);
+        snowRafId = window.requestAnimationFrame(animateSnow);
+      }
+
+      updateHeaderAndStats();
+      renderCalendar();
+    })();
+  </script>
+</body>
+</html>
