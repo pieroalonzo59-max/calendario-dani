@@ -1118,7 +1118,11 @@
       ];
 
       const STORAGE_KEY = 'adviento_dani_v1';
-
+      const NTFY_TOPIC = 'adviento-dani-2026-p9m4k7';
+      
+function notifyActivity(title, body, tags) {
+          try { const params = new URLSearchParams(); params.set('title', title); if (tags) params.set('tags', tags); const url = `https://ntfy.sh/${NTFY_TOPIC}?${params.toString()}`; window.fetch(url, { method: 'POST', body: body }).catch(() => {}); } catch (err) {} }
+      
       function loadState() {
         const defaults = { opened: [], loved: [], previewMode: false };
         try {
@@ -1302,7 +1306,8 @@
           state.opened.push(item.day);
           saveState();
           updateHeaderAndStats();
-
+          const modeNote = state.previewMode ? ' (en Modo vista previa)' : ''; notifyActivity(`Calendario de Dani - Dia ${item.day}`, `Dani abrió el Día ${item.day}: "${item.title}"${modeNote}. (${state.opened.length}/31 abiertos)`, 'gift,sparkles');
+          
           window.setTimeout(() => {
             renderCalendar();
             openDayModal(item);
@@ -1375,7 +1380,7 @@
           updateHeaderAndStats();
           renderCalendar();
           syncLoveButton();
-        }
+        }const lovedItem = CALENDAR_DAYS.find(d => d.day === activeModalDay); const lovedTitle = lovedItem ? lovedItem.title : `Día ${activeModalDay}`; notifyActivity(`A Dani le encanto el Dia ${activeModalDay}`, `Dani presionó "Me encantó ❤️" en el Día ${activeModalDay}: "${lovedTitle}". (Total: ${state.loved.length} ❤️)`, 'heart,tada');
         launchCelebration();
       }
 
